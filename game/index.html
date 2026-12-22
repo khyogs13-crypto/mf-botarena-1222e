@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BIDVAULT — BotArena sealed-bid duel arena</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#0d1220;color:#e8ecf6}
+header{display:flex;align-items:center;gap:16px;padding:10px 22px;background:linear-gradient(90deg,#16213f,#1d2b52)}
+h1{margin:0;font-size:30px;letter-spacing:2px}h1 span{color:#ffc53d}
+.sub{color:#aebadd;font-size:14px}
+.strip{display:flex;gap:10px;padding:8px 22px;background:#ffc53d;color:#161006;font-weight:800;font-size:15px;flex-wrap:wrap}
+.strip b{background:#161006;color:#ffc53d;padding:2px 10px;border-radius:20px}
+nav{display:flex;gap:8px;padding:10px 22px 0}
+nav button,.btn{background:#1d2b52;color:#e8ecf6;border:1px solid #3a4c86;border-radius:8px;padding:8px 16px;font-size:15px;cursor:pointer}
+nav button.on{background:#ffc53d;color:#161006;font-weight:800}
+main{padding:14px 22px}
+section{display:none}section.on{display:block}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:15px}
+select,input{background:#131c36;color:#fff;border:1px solid #3a4c86;border-radius:8px;padding:8px;font-size:15px}
+.btn.primary{background:#2fbf71;color:#04150b;font-weight:800;border:none}
+.grid{display:grid;grid-template-columns:1fr 360px 1fr;gap:14px}
+.panel{background:#16213f;border:2px solid #2c3d72;border-radius:14px;padding:14px}
+.panel.win{border-color:#2fbf71;box-shadow:0 0 0 2px #2fbf7155}
+.panel h2{margin:0 0 2px;font-size:26px}.style{color:#aebadd;font-size:13px}
+.big{font-size:54px;font-weight:900;line-height:1.05}.big small{font-size:16px;color:#aebadd;font-weight:600}
+.bar{height:16px;background:#0d1220;border-radius:8px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#3d8bff,#2fbf71)}
+.bid{font-size:30px;font-weight:900}.bid small{font-size:14px;color:#aebadd}
+.order{text-align:center}.order .big{color:#ffc53d}
+.why{margin:12px 0;background:#123524;border:1px solid #2fbf71;border-radius:10px;padding:10px 14px;font-size:17px}
+.seedhash{display:flex;gap:26px;align-items:center;background:#0a0f1e;border:2px dashed #ffc53d;border-radius:12px;padding:8px 18px;margin-top:12px}
+.seedhash .v{font-size:30px;font-weight:900;color:#ffc53d;font-family:ui-monospace,monospace}
+.seedhash.huge .v{font-size:52px}.seedhash label{color:#aebadd;font-size:13px;text-transform:uppercase;letter-spacing:1px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:5px 9px;border-bottom:1px solid #24335f;text-align:left}
+th{color:#ffc53d}tr.cur{background:#2a3a6e;font-weight:700}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#repTable1,#repTable2{max-height:290px;overflow:auto}
+#repTable1 td,#repTable2 td,#repTable1 th,#repTable2 th{padding:3px 8px;font-size:13px}
+code,pre{font-family:ui-monospace,monospace;background:#0a0f1e;border-radius:10px}
+pre{padding:14px;font-size:14px;overflow:auto}
+textarea{width:100%;height:110px;background:#0a0f1e;color:#cfe3ff;border:1px solid #3a4c86;border-radius:10px;padding:10px;font-family:ui-monospace,monospace}
+.note{color:#aebadd;font-size:14px}.pos{color:#2fbf71;font-weight:800}.neg{color:#ff7a7a;font-weight:800}
+.kpis{display:flex;gap:12px;margin-bottom:12px}.kpi{flex:1;background:#16213f;border:2px solid #2c3d72;border-radius:12px;padding:10px 16px}
+.kpi .big{font-size:40px}
+</style></head><body>
+<header><h1>BID<span>VAULT</span></h1><div class="sub">BotArena — sealed-bid delivery duels for autonomous bots · watch, replay from seed, compare versions</div></header>
+<div class="strip"><b>6 BOTS</b><b>30 ORDERS ×2 SEATS SWAPPED</b><b>24 CAPACITY EACH</b><b>COST 3 PTS / UNIT</b><b>LOWEST VALID BID WINS</b><b>TIE → SEAT 1 (FIXED)</b><b>240-DUEL LEADERBOARD</b></div>
+<nav id="tabs">
+<button data-tab="arena" class="on">⚔ Arena — live duel</button><button data-tab="replay">⏪ Replay from seed</button>
+<button data-tab="board">🏆 Leaderboard</button><button data-tab="compare">🔀 Version comparison</button>
+<button data-tab="dev">🛠 Developer / bot interface</button></nav>
+<main>
+<section id="tab-arena" class="on">
+ <div class="controls"><label>Bot A <select id="selA"></select></label><label>Bot B <select id="selB"></select></label>
+ <label>Seed <input id="seed" value="4242" size="8"></label><button class="btn primary" id="newDuel">New duel</button>
+ <button class="btn" id="playBtn">▶ Play</button><button class="btn" id="backBtn">◀ Step back</button>
+ <button class="btn" id="fwdBtn">Step forward ▶</button><span id="stepLabel"></span></div>
+ <div class="grid"><div class="panel" id="panelA"></div><div class="panel order" id="orderCard"></div><div class="panel" id="panelB"></div></div>
+ <div class="why" id="whyBox"></div>
+ <div class="seedhash"><div><label>Seed</label><div class="v" id="arenaSeed"></div></div>
+ <div><label>Duel-log hash</label><div class="v" id="arenaHash"></div></div>
+ <div class="note">Same seed + same bots = identical log, every time. Playing 2 swaps seats and resets both bots to 24 capacity.</div></div>
+</section>
+<section id="tab-replay">
+ <div class="controls"><label>Bot A <select id="repA"></select></label><label>Bot B <select id="repB"></select></label>
+ <label>Seed <input id="repSeed" value="4242" size="8"></label><button class="btn primary" id="loadReplay">Open replay from seed</button>
+ <button class="btn" id="repBack">◀ Prev order</button><button class="btn" id="repFwd">Next order ▶</button>
+ <input type="range" id="repRange" min="1" max="60" value="1" style="flex:1"><span id="repLabel"></span></div>
+ <div class="seedhash huge"><div><label>Replay seed</label><div class="v" id="repSeedBig"></div></div>
+ <div><label>Duel-log hash</label><div class="v" id="repHashBig"></div></div></div>
+ <div class="why" id="repWhy"></div>
+ <div class="cols"><div class="panel"><h2>Playing 1 — A in Seat 1</h2><div id="repTable1"></div></div>
+ <div class="panel"><h2>Playing 2 — seats swapped</h2><div id="repTable2"></div></div></div>
+</section>
+<section id="tab-board"><div id="boardBox"></div>
+ <div class="panel" style="margin-top:12px"><h2>🛠 Developer strip — bot interface &amp; duel-log JSON</h2>
+ <pre id="devStrip"></pre>
+ <button class="btn" id="exportBtn">⬇ Export duel log (JSON)</button> <button class="btn" id="importBtn">⬆ Import duel log</button>
+ <span class="note" id="ioMsg"></span></div>
+</section>
+<section id="tab-compare">
+ <div class="controls"><label>Version X <select id="cmpX"></select></label><label>Version Y <select id="cmpY"></select></label>
+ <span class="note">same 3 opponents (Sprint, Marge, Zufall-fix) · same 10 seeds · identical orders</span>
+ <button class="btn primary" id="runCompare">Run comparison</button></div>
+ <div id="compareBox"></div>
+</section>
+<section id="tab-dev">
+ <div class="cols"><div class="panel"><h2>Bot interface</h2><pre id="devCode"></pre>
+ <p class="note">A bot sees only the order, the ceiling and its own capacity — never the opponent's sealed bid.
+ Return an integer bid above cost (3/unit), at most the ceiling, or <code>null</code> to pass.
+ Invalid bids are rejected by the engine and shown with their reason in the replay.</p></div>
+ <div class="panel"><h2>Add your own bot</h2>
+ <p>1. Write one object <code>{ id, name, style, bid(state) }</code> in <code>game/bot-interface-builtin-bots.js</code>.<br>
+ 2. Push it into <code>BUILTIN_BOTS</code>.<br>3. Reload — arena, leaderboard and comparison include it automatically.<br>
+ 4. Use <code>state.random()</code> for randomness so replays stay deterministic.</p>
+ <h2>Duel-log export / import</h2><textarea id="logText" placeholder="Exported duel-log JSON appears here; paste one and import to verify its hash"></textarea>
+ <p><button class="btn" id="exportBtn2">⬇ Export current duel</button> <button class="btn" id="importBtn2">⬆ Import &amp; verify hash</button>
+ <span class="note" id="ioMsg2"></span></p></div></div>
+</section>
+</main>
+<script type="module" src="./arena-replay-screens.js"></script>
+</body></html>
